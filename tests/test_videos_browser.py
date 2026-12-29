@@ -51,6 +51,15 @@ def main():
             if n < 2:
                 problems.append(f"{stage}: only {n} videos")
             ids += box.locator(".video").evaluate_all("els => els.map(e => e.dataset.id)")
+        # Include all targeted demonstrations, even those rendered only after
+        # choosing a chord. Dedupe IDs shared by multiple timed chapters.
+        ids += page.locator('#holdSteps .lesson-video').evaluate_all("els => els.map(e => e.dataset.id)")
+        page.locator('nav a[data-tab="chords"]').click()
+        for chord in ("Em", "Am", "E", "A", "D", "C", "G"):
+            page.locator(f'#chordGrid button[data-id="{chord}"]').click()
+            ids.append(page.locator('#chordVideo .lesson-video').get_attribute('data-id'))
+        ids = list(dict.fromkeys(ids))
+        page.locator('nav a[data-tab="hold"]').click()
         # Thumbnails: YouTube answers 200 for a real video id (404 for a wrong one).
         for vid in ids:
             if not head_ok(f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"):
