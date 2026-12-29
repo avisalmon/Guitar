@@ -16,6 +16,7 @@ published by GitHub Pages within a minute or two.
 - `css/site.css`, `js/app.js` - the screens
 - `js/pitch.js` - pitch detection (McLeod pitch method) and note math, pure code
 - `tests/test_pitch.js` - detector test on synthetic tones (`node tests/test_pitch.js`)
+- `tests/test_hold_browser.py` - holding stage: steps, remembered self-check
 - `tests/test_tuner_browser.py` - end-to-end tuner test in headless Chromium with a
   fake microphone (`.\env\Scripts\python.exe tests\test_tuner_browser.py`)
 - `docs/spec.md` - what the site is and the decisions behind it

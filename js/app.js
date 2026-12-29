@@ -4,7 +4,7 @@
   var P = window.GuitarPitch;
 
   /* ---------- tabs ---------- */
-  var TABS = ['hold', 'tune', 'notes'];
+  var TABS = ['hold', 'tune', 'chords', 'notes'];
   function showTab(name) {
     if (TABS.indexOf(name) < 0) name = 'tune';
     TABS.forEach(function (t) {
@@ -213,4 +213,32 @@
   window.addEventListener('pagehide', stop);
 
   renderMode();
+
+  /* ---------- holding stage: self-check kept in localStorage ---------- */
+  var HOLD_KEY = 'guitar.hold.checks';
+  var holdSteps = Array.prototype.slice.call(document.querySelectorAll('#holdSteps .step'));
+  function loadChecks() {
+    try { return JSON.parse(localStorage.getItem(HOLD_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function renderHold() {
+    var checks = loadChecks();
+    var all = holdSteps.length > 0;
+    holdSteps.forEach(function (li) {
+      var on = !!checks[li.dataset.step];
+      li.classList.toggle('checked', on);
+      li.querySelector('input').checked = on;
+      if (!on) all = false;
+    });
+    document.getElementById('holdDone').hidden = !all;
+    document.querySelector('nav.tabs a[data-tab="hold"]').classList.toggle('done', all);
+  }
+  holdSteps.forEach(function (li) {
+    li.querySelector('input').addEventListener('change', function (e) {
+      var checks = loadChecks();
+      if (e.target.checked) checks[li.dataset.step] = true; else delete checks[li.dataset.step];
+      try { localStorage.setItem(HOLD_KEY, JSON.stringify(checks)); } catch (err) { /* private mode */ }
+      renderHold();
+    });
+  });
+  renderHold();
 })();

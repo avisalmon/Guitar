@@ -18,9 +18,9 @@ header { background: linear-gradient(160deg, #3b2314 0%, #b5651d 100%); color: #
 .brand span { opacity: .85; font-size: .95rem; }
 
 nav.tabs { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
-nav.tabs ul { list-style: none; margin: 0 auto; padding: 0; max-width: 560px; display: grid; grid-template-columns: repeat(3, 1fr); }
+nav.tabs ul { list-style: none; margin: 0 auto; padding: 0; max-width: 560px; display: grid; grid-template-columns: repeat(4, 1fr); }
 nav.tabs a {
-  display: block; text-align: center; padding: .85rem .25rem; min-height: 48px;
+  display: block; text-align: center; padding: .85rem .15rem; font-size: .95rem; min-height: 48px;
   color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent;
 }
 nav.tabs a.active { color: var(--accent-dark); border-bottom-color: var(--accent); }
@@ -85,3 +85,21 @@ footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem; font-siz
   html { font-size: 17px; }
   .note-letter { font-size: 5.5rem; }
 }
+
+/* holding stage */
+.small { font-size: .9rem; }
+ol.steps { list-style: none; margin: 0; padding: 0; }
+.step h3 { margin: 0 0 .5rem; font-size: 1.2rem; display: flex; align-items: center; gap: .6rem; }
+.step .num { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent); color: #fff; display: inline-grid; place-items: center; font-size: .95rem; }
+.step p { margin: 0 0 .6rem; }
+.step.checked { border-color: var(--good); }
+.step.checked .num { background: var(--good); }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 48px; font-weight: 600; cursor: pointer; }
+.check input { width: 26px; height: 26px; accent-color: var(--good); }
+ul.plain { margin: 0; padding-inline-start: 1.2rem; }
+ul.plain li { margin-bottom: .4rem; }
+.card h3 { margin: 0 0 .5rem; font-size: 1.2rem; }
+.done-card { border-color: var(--good); background: #f0f8f3; }
+.sources { font-size: .9rem; }
+.sources a { word-break: break-word; }
+nav.tabs a.done::after { content: " ✓"; color: var(--good); }

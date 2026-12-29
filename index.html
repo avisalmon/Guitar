@@ -4,20 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#3b2314">
-  <title>גיטרה</title>
+  <title>הגיטרה של שרון</title>
   <meta name="description" content="ללמוד גיטרה צעד אחר צעד: אחיזה, כיוון, תווים בסיסיים. המערכת מאזינה ונותנת משוב.">
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
   <header>
-    <div class="brand"><h1>גיטרה</h1><span>צעד אחר צעד</span></div>
+    <div class="brand"><h1>הגיטרה של שרון</h1><span>צעד אחר צעד</span></div>
   </header>
 
   <nav class="tabs" aria-label="שלבים">
     <ul>
       <li><a href="#hold" data-tab="hold">אחיזה</a></li>
       <li><a href="#tune" data-tab="tune">כיוון</a></li>
-      <li><a href="#notes" data-tab="notes">תווים בסיסיים</a></li>
+      <li><a href="#chords" data-tab="chords">אקורדים</a></li>
+      <li><a href="#notes" data-tab="notes">תווים</a></li>
     </ul>
   </nav>
 
@@ -25,8 +26,76 @@
     <section class="panel" id="panel-hold">
       <div class="card">
         <h2>אחיזה</h2>
-        <p class="lead">איך מחזיקים את הגיטרה ואת היד השמאלית כך שיהיה נוח לנגן.</p>
-        <p class="muted">השלב הזה ייבנה בהמשך.</p>
+        <p class="lead">ככה יושבים עם גיטרה קלאסית. ההוראות כתובות למי שמנגן ביד ימין; למנגנים ביד שמאל הכול הפוך.</p>
+        <p class="muted small">עוברים צעד אחר צעד, מסמנים כל צעד אחרי שבדקתם אותו. הסימון נשמר בטלפון.</p>
+      </div>
+
+      <ol class="steps" id="holdSteps">
+        <li class="card step" data-step="chair">
+          <h3><span class="num">1</span> הכיסא</h3>
+          <p>כיסא קשה בלי ידיות, או עם ריפוד דק. לא ספה ולא קצה המיטה, הם קפיציים מדי. יושבים קרוב לקצה הכיסא, כך שיש לגיטרה מקום בין הרגליים. גובה הכיסא: כף רגל ימין שטוחה על הרצפה בלי לכופף את הברכיים יותר מדי.</p>
+          <label class="check"><input type="checkbox"> בדקתי</label>
+        </li>
+        <li class="card step" data-step="stool">
+          <h3><span class="num">2</span> הדום או תומך</h3>
+          <p>הדרך המסורתית: כף רגל שמאל על הדום (Footstool) קטן, רגל ימין על הרצפה. הגובה הבריא הוא זווית של בערך 90 מעלות בברך. מכוונים את ההדום עד שראש הגיטרה נמצא בערך בגובה העיניים והצוואר שלה בזווית של בערך 45 מעלות.</p>
+          <p>אפשר במקום זה תומך גיטרה (Guitar support) שנצמד לדופן הגיטרה; אז שתי כפות הרגליים על הרצפה, וזה קל יותר לגב בתרגול ארוך.</p>
+          <label class="check"><input type="checkbox"> בדקתי</label>
+        </li>
+        <li class="card step" data-step="contact">
+          <h3><span class="num">3</span> ארבע נקודות מגע</h3>
+          <p>הגיטרה נשענת על הגוף בארבע נקודות: קלות על החזה, על האמה של יד ימין קצת לפני המרפק, על ירך ימין, ועל ירך שמאל. הידיים לא מחזיקות את הגיטרה, הן חופשיות לנגן.</p>
+          <p>בדיקה: מורידים את יד שמאל מהצוואר. אם הגיטרה מחליקה ומתחשק לתפוס את הצוואר, רגל ימין רחוקה מדי הצידה. אם הצוואר שטוח מדי, רגל ימין קרובה מדי לרגל שמאל.</p>
+          <label class="check"><input type="checkbox"> בדקתי</label>
+        </li>
+        <li class="card step" data-step="angle">
+          <h3><span class="num">4</span> זווית הגיטרה</h3>
+          <p>הפנים של הגיטרה עומדות זקוף, לא מוטות אליכם. מהמקום הזה רואים בקושי את המיתר הראשון והשישי לאורך הצוואר, וזה מספיק. לא מטים את הגיטרה לאחור כדי לראות את הסריגים (Frets): מרגישים אותם עם קצות האצבעות.</p>
+          <label class="check"><input type="checkbox"> בדקתי</label>
+        </li>
+        <li class="card step" data-step="back">
+          <h3><span class="num">5</span> גב וכתפיים</h3>
+          <p>הראש למעלה, שתי הכתפיים באותו גובה ורפויות, לא מתכופפים מעל הגיטרה ולא נשענים לצד אחד. לא "מיישרים" את הגב בכוח, רק מרפים את פלג הגוף העליון. אם משהו כואב, לא מכריחים את הגוף להישאר בתנוחה.</p>
+          <label class="check"><input type="checkbox"> בדקתי</label>
+        </li>
+        <li class="card step" data-step="right">
+          <h3><span class="num">6</span> יד ימין</h3>
+          <p>האמה נחה על הנקודה הגבוהה ביותר של הגוף התחתון של הגיטרה, והיד יורדת אל המיתרים מכוח הכובד. שורש כף היד ישר ושטוח, לא מקושת למעלה ולא שוקע למטה. האצבעות מעל המיתרים ליד פתח התהודה: האגודל מצד המיתרים העבים, האצבע המורה על המיתר השלישי, האמה על השני והקמיצה על הראשון.</p>
+          <label class="check"><input type="checkbox"> בדקתי</label>
+        </li>
+        <li class="card step" data-step="left">
+          <h3><span class="num">7</span> יד שמאל</h3>
+          <p>האגודל על גב הצוואר, בערך מול האצבע הראשונה והשנייה, באמצע הצוואר, נוגע בצד שלו ולא בכרית. הוא לא עולה מעל הצוואר ולא לוחץ: הוא "קיר" שהאצבעות דוחפות נגדו, לא מלחציים. שורש כף היד ישר ככל האפשר. האצבעות מעוגלות ולוחצות עם הקצה, ממש מאחורי הסריג, בדיוק בכוח שצריך כדי שהצליל יצא נקי.</p>
+          <label class="check"><input type="checkbox"> בדקתי</label>
+        </li>
+      </ol>
+
+      <div class="card">
+        <h3>טעויות נפוצות</h3>
+        <ul class="plain">
+          <li>לשבת עמוק בכיסא, ואז הגיטרה נשענת על הכיסא במקום על הגוף.</li>
+          <li>להטות את הגיטרה לאחור או לכופף את הראש כדי לראות את יד שמאל.</li>
+          <li>לתפוס את הצוואר כדי שהגיטרה לא תחליק. הפתרון הוא ברגליים, לא ביד.</li>
+          <li>האגודל של יד שמאל מטפס מעל הצוואר, או לוחץ חזק.</li>
+          <li>לחיצה רחוקה מהסריג, שנותנת זמזום, או לחיצה באלכסון, שמותחת את המיתר ומעלה את הצליל.</li>
+          <li>כתף אחת גבוהה מהשנייה, או גוף שמסתובב לצד.</li>
+        </ul>
+      </div>
+
+      <div class="card done-card" id="holdDone" hidden>
+        <h3>השלב הזה הושלם</h3>
+        <p>אפשר לחזור לכאן בכל פעם שמשהו לא נוח. <a href="#tune">ממשיכים לכיוון</a>.</p>
+      </div>
+
+      <div class="card sources">
+        <h3>מקורות</h3>
+        <ul class="plain">
+          <li><a href="https://www.thisisclassicalguitar.com/how-to-position-classical-guitar/" target="_blank" rel="noopener">Bradford Werner, How do I position the classical guitar?</a> (ישיבה, הדום, 45 מעלות, ארבע נקודות המגע, זווית הפנים)</li>
+          <li><a href="https://www.classicalguitaracademy.co.uk/classical-guitar-posture/" target="_blank" rel="noopener">Classical Guitar Academy, Classical Guitar Posture</a> (הכיסא, תומך לעומת הדום, מיקום הרגליים, מה רואים, יד ימין)</li>
+          <li><a href="https://classicalguitaracademy.co.uk/left-hand-position-and-technique/" target="_blank" rel="noopener">Classical Guitar Academy, Left Hand Position</a> (האגודל, שורש כף היד, לחיצה מאחורי הסריג)</li>
+          <li><a href="https://douglasniedt.com/lefthandposition.html" target="_blank" rel="noopener">Douglas Niedt, Left-Hand Position</a> ו-<a href="https://douglasniedt.com/techtiprighthandposition.html" target="_blank" rel="noopener">Right-Hand Position</a> (אגודל פסיבי, שורש כף יד שטוח, האצבעות על המיתרים)</li>
+          <li><a href="https://www.classicalguitarcorner.com/the-sitting-position/" target="_blank" rel="noopener">Simon Powis, The Sitting Position</a> (לשבת נכון לפני שלוקחים את הגיטרה, כתפיים ומבט)</li>
+        </ul>
       </div>
     </section>
 
@@ -58,11 +127,19 @@
       </div>
     </section>
 
+    <section class="panel" id="panel-chords">
+      <div class="card">
+        <h2>אקורדים</h2>
+        <p class="lead">לומדים אקורדים בסיסיים. מנגנים את האקורד, והמערכת מאזינה ואומרת אם הוא נשמע נכון.</p>
+        <p class="muted">השלב הזה נבנה עכשיו.</p>
+      </div>
+    </section>
+
     <section class="panel" id="panel-notes">
       <div class="card">
         <h2>תווים בסיסיים</h2>
         <p class="lead">מנגנים תו, והמערכת בודקת אם פגעת בו ובאיזה דיוק.</p>
-        <p class="muted">השלב הזה ייבנה אחרי הכיוון.</p>
+        <p class="muted">השלב הזה ייבנה אחרי האקורדים.</p>
       </div>
     </section>
   </main>
