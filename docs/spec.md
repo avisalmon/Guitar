@@ -162,3 +162,33 @@ each id still answers.
 ## Open questions
 
 - What "basic notes" means for stage 3: open strings only, or first frets.
+
+## Step-by-step photographs and demonstrations (2026-12-29)
+
+Each of the seven holding steps now has a real, openly licensed photograph,
+a short Hebrew caption and a targeted YouTube demonstration. The photo is
+local, tappable to open the full view, with a link to its source and licence.
+The chair, guitar angle, contact and shoulder views reuse the verified
+classical posture photograph with different display crops (not a generated
+or altered hand); the stool and both hands have dedicated close-ups.
+The left hand includes two views.
+
+Each of the seven chord practice cards now starts with a real photograph of
+the fretting fingers, followed by the exact numbered chord diagram and
+instructions. The photographs for E and G are on another guitar type, labelled
+as such; the frets and string positions are the same. The photos demonstrate
+finger placement, not ideal thumb position. Follow the classical left-hand
+posture lesson for the thumb and wrist. The diagram is the authoritative
+fingering if an instructor shows a variation.
+
+Media metadata lives in js/media.js; photos are in assets/photos. All photos
+are displayed with source, attribution and licence. The list of sources and
+the video chapters checked on 2026-12-29 is in docs/media.md.
+
+A compact demonstration button appears in each holding step and each selected
+chord. It opens the YouTube privacy-enhanced iframe only when tapped, starting
+at the relevant chapter where one exists; it has a direct YouTube fallback.
+Closing the button, changing stage or chord, starting listening, and opening
+another video close the current demonstration. Opening a video stops the
+microphone, to avoid recognising the teacher's audio instead of the learner's.
+Previous general help-video cards remain available.

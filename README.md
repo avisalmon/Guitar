@@ -16,6 +16,9 @@ published by GitHub Pages within a minute or two.
 - `css/site.css`, `js/app.js` - the screens
 - `js/pitch.js` - pitch detection (McLeod pitch method) and note math, pure code
 - `js/chords.js` - chord listening (FFT, chroma, verdict) and the chord shapes, pure code
+- `js/media.js`, `assets/photos/` - sourced photos and step-specific demonstrations
+- `docs/media.md` - photo licences and video sources/chapters
+- `tests/test_media_browser.py` - browser test for all holding/chord photos and targeted video embeds
 - `tests/test_pitch.js` - detector test on synthetic tones (`node tests/test_pitch.js`)
 - `tests/test_chords.js` - chord verdicts on synthetic strums (`node tests/test_chords.js`)
 - `tests/test_chords_browser.py` - chords screen end to end with a fake microphone

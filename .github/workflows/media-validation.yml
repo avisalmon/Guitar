@@ -1,0 +1,42 @@
+name: Guitar browser validation
+on:
+  push:
+    branches:
+      - media-validation
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: |
+          node tests/test_pitch.js
+          node tests/test_chords.js
+      - name: Install Chromium
+        run: |
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Media browser test
+        run: python tests/test_media_browser.py
+      - name: Existing browser tests
+        run: |
+          python tests/test_hold_browser.py
+          python tests/test_tuner_browser.py
+          python tests/test_chords_browser.py
+          python tests/test_videos_browser.py
+      - name: Upload visual checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guitar-screenshots
+          path: tests/out/*.png

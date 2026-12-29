@@ -3,9 +3,14 @@
   'use strict';
   var P = window.GuitarPitch;
   var CH = window.GuitarChords;
+  var Media = window.GuitarMedia;
 
   /* ---------- tabs ---------- */
   var TABS = ['hold', 'tune', 'chords', 'notes'];
+  function closeDemoVideos() {
+    Media.closeVideos();
+    if (document.querySelector('.videos .video-frame')) renderVideos();
+  }
   function showTab(name) {
     if (TABS.indexOf(name) < 0) name = 'tune';
     TABS.forEach(function (t) {
@@ -13,6 +18,7 @@
       document.querySelector('nav.tabs a[data-tab="' + t + '"]').classList.toggle('active', t === name);
     });
     Mic.stop();  // leaving a screen stops listening
+    closeDemoVideos();
   }
   window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
 
@@ -179,6 +185,7 @@
   }
   async function startTuner() {
     try {
+      closeDemoVideos();
       history = []; lastValidAt = performance.now();
       els.status.textContent = '';
       await Mic.start({ fftSize: 4096, onFrame: tunerFrame, onStop: function () {
@@ -306,6 +313,8 @@
     cel.title.textContent = c.id + ' · ' + c.hebrew;
     cel.diagram.innerHTML = diagramSvg(c);
     cel.how.textContent = describe(c);
+    closeDemoVideos();
+    Media.showChord(c.id);
     cel.feedback.className = 'feedback';
     cel.feedback.innerHTML = Mic.on() ? 'מאזינה. לפרוט על האקורד.' : '&nbsp;';
     renderChordGrid();
@@ -369,6 +378,7 @@
   async function startChords() {
     if (!currentChord) { cel.status.textContent = 'קודם בוחרים אקורד.'; return; }
     try {
+      closeDemoVideos();
       votes = []; goodSince = 0; lastHeardAt = performance.now();
       cel.status.textContent = '';
       await Mic.start({ fftSize: 16384, onFrame: chordFrame, onStop: function () {
@@ -418,7 +428,12 @@
       box.innerHTML = h;
       Array.prototype.forEach.call(box.querySelectorAll('.video-poster'), function (btn) {
         btn.addEventListener('click', function () {
-          var wrap = btn.parentNode, id = wrap.dataset.id;
+          var id = btn.parentNode.dataset.id;
+          closeDemoVideos();
+          Mic.stop();
+          // Closing an older general player can recreate the poster.
+          var wrap = box.querySelector('.video[data-id="' + id + '"]');
+          btn = wrap.querySelector('.video-poster');
           var frame = document.createElement('iframe');
           frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
           frame.title = btn.getAttribute('aria-label');
@@ -431,6 +446,7 @@
     });
   }
   renderVideos();
+  Media.init(function () { closeDemoVideos(); Mic.stop(); });
 
   showTab(location.hash.slice(1));
 })();

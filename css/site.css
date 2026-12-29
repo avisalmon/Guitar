@@ -134,3 +134,24 @@ nav.tabs a.done::after { content: " ✓"; color: var(--good); }
 .video-what { margin: .5rem 0 .15rem; }
 .video-credit { margin: 0; font-size: .85rem; color: var(--muted); }
 .video-credit a { color: var(--accent-dark); }
+
+/* Illustrated walkthroughs. Images are real photographs, cropped only in the view;
+   tap a photo to open the complete image. */
+.lesson-media { margin: .85rem 0; }
+.lesson-photo { margin: .75rem 0; }
+.photo-view { display: block; background: #f5f1eb; border-radius: 10px; overflow: hidden; text-align: center; }
+.photo-view img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; margin: 0 auto; }
+.photo-view.full img { max-height: 380px; }
+.photo-view.lower img { height: 210px; object-fit: cover; object-position: center 100%; }
+.photo-view.guitar img { height: 230px; object-fit: cover; object-position: center 30%; }
+.photo-view.upper img { height: 205px; object-fit: cover; object-position: center 0%; }
+.photo-caption { font-size: .9rem; margin-top: .35rem; color: var(--ink); }
+.photo-credit { display: block; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.photo-credit a { color: var(--muted); }
+.photo-note { margin: .6rem 0; }
+.lesson-video { margin: .85rem 0 .65rem; }
+.lesson-video-toggle { width: 100%; min-height: 48px; padding: .65rem .8rem; border: 1px solid var(--accent); border-radius: 10px; background: #fff8ef; color: var(--accent-dark); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.lesson-video-toggle::before { content: "▶"; display: inline-block; margin-inline-end: .55rem; font-size: .8rem; }
+.lesson-video-toggle[aria-expanded="true"]::before { content: "×"; font-size: 1.2rem; }
+.lesson-video .video-frame { margin-top: .65rem; }
+.lesson-video-credit { margin-top: .4rem; }

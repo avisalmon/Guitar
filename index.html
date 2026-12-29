@@ -134,14 +134,16 @@
     <section class="panel" id="panel-chords">
       <div class="card">
         <h2>אקורדים</h2>
-        <p class="lead">בוחרים אקורד, מניחים את האצבעות לפי התרשים, פורטים על כל המיתרים יחד, והמערכת אומרת אם זה נשמע נכון.</p>
+        <p class="lead">בוחרים אקורד, מניחים את האצבעות לפי התצלום והתרשים, פורטים על כל המיתרים יחד, והמערכת אומרת אם זה נשמע נכון.</p>
         <div class="chord-grid" id="chordGrid"></div>
       </div>
 
       <div class="card" id="chordPractice" hidden>
         <h3 id="chordTitle"></h3>
+        <div class="lesson-media" id="chordMedia"></div>
         <div class="diagram" id="chordDiagram"></div>
         <p class="small" id="chordHow"></p>
+        <div id="chordVideo"></div>
         <button class="btn" id="chordListenBtn" type="button">התחל להאזין</button>
         <p class="status" id="chordStatus"></p>
         <div class="feedback" id="chordFeedback">&nbsp;</div>
@@ -173,6 +175,7 @@
 
   <script src="js/pitch.js"></script>
   <script src="js/chords.js"></script>
+  <script src="js/media.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

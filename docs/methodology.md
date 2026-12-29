@@ -38,6 +38,10 @@ the site is; this file says how it gets built.
 - Media on a public site must be free to show: Wikimedia Commons (CC or public
   domain) with credit, YouTube only through YouTube's own embed. Nothing
   copied from a site that did not license it.
+- Real instructional photographs are stored locally, credited per image with
+  the original source and licence. Views may crop a photo, but never invent
+  hand positions. A video demonstration should start at its relevant published
+  chapter and only load when tapped. The microphone stops during video playback.
 - No hand-drawn SVG illustrations of people or hands: tried 2026-12-29, the
   drawings were poor, and Avi dropped them. Illustration comes from photos
   (free-licensed or taken at home) and embedded videos.
