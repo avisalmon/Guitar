@@ -28,7 +28,7 @@ def main():
         "chair": ("Rpalo0sbpj4", 639), "stool": ("XZytx1TwEag", 43),
         "contact": ("Rpalo0sbpj4", 252), "angle": ("XZytx1TwEag", 86),
         "back": ("Rpalo0sbpj4", 41), "right": ("Rpalo0sbpj4", 429),
-        "left": ("kIrriGJYnEY", 0),
+        "left": ("HTjwvwCZmRo", 0),
     }
     chord_expected = {
         "Em": ("2uPw4Ki1mJI", 0), "Am": ("9Vxt29nswT4", 0),

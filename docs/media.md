@@ -45,7 +45,7 @@ have not been independently verified.
 | Guitar angle | [Katja Hoder](https://www.youtube.com/watch?v=XZytx1TwEag&t=86s) | 1:26 |
 | Back / shoulders | [Beatrix Kovács](https://www.youtube.com/watch?v=Rpalo0sbpj4&t=41s) | 0:41 |
 | Right hand | [Beatrix Kovács](https://www.youtube.com/watch?v=Rpalo0sbpj4&t=429s) | 7:09 |
-| Left hand | [Bradford Werner's lesson](https://www.thisisclassicalguitar.com/left-hand-technique-tips-guitar/) ([video](https://www.youtube.com/watch?v=kIrriGJYnEY)) | 0:00 |
+| Left hand | [Bradford Werner's lesson](https://www.thisisclassicalguitar.com/left-hand-technique-tips-guitar/) ([video](https://www.youtube.com/watch?v=HTjwvwCZmRo)) | 0:00 |
 | Em | [Negina Israel](https://www.youtube.com/watch?v=2uPw4Ki1mJI) | 0:00 |
 | Am | [Negina Israel](https://www.youtube.com/watch?v=9Vxt29nswT4) | 0:00 |
 | E | [לימוד גיטרה](https://www.youtube.com/watch?v=KqV8S8UCwLs) | 0:00 |

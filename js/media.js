@@ -48,7 +48,7 @@
       video: beatrix('מיקום יד ימין', 429)},
     left: {photos: [hand('left-side', 'Hand-linksTT.jpg', 'מבט צדי על האצבעות המעוגלות והאגודל מאחורי הצוואר'),
       hand('left-front', 'Aufsicht-LH-SW.jpg', 'מבט חזיתי על קצות האצבעות מעל הסריגים')],
-      video: video('kIrriGJYnEY', 'Basic Left Hand Technique Tips for Classical Guitar', 'Bradford Werner / This is Classical Guitar', 'לחיצה נכונה ביד שמאל')}
+      video: video('HTjwvwCZmRo', 'Left Hand Position and Technique for Classical Guitar', 'Bradford Werner / This is Classical Guitar', 'לחיצה נכונה ביד שמאל')}
   };
 
   var CHORDS = {
