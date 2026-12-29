@@ -99,7 +99,7 @@
   function renderVideo(v) {
     var wrap = el('div', 'lesson-video');
     wrap.dataset.id = v.id; wrap.dataset.start = v.start;
-    var label = 'לצפייה בהדגמה: ' + v.topic + (v.start ? ' (' + videoTime(v.start) + ')' : '');
+    var label = 'סרטון: ' + v.topic + (v.start ? ' (' + videoTime(v.start) + ')' : '');
     var btn = el('button', 'lesson-video-toggle', label);
     btn.type = 'button'; btn.dataset.openLabel = label; btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', function () {
@@ -115,15 +115,16 @@
     });
     wrap.appendChild(btn);
     var credit = el('p', 'video-credit lesson-video-credit');
-    credit.appendChild(link('פתיחה ב-YouTube', 'https://www.youtube.com/watch?v=' + v.id + (v.start ? '&t=' + v.start + 's' : '')));
-    credit.appendChild(document.createTextNode(' · ' + v.by));
+    credit.appendChild(link('פתיחה ביוטיוב', 'https://www.youtube.com/watch?v=' + v.id + (v.start ? '&t=' + v.start + 's' : '')));
+    credit.appendChild(document.createTextNode(' · '));
+    credit.appendChild(el('bdi', '', v.by));
     wrap.appendChild(credit);
     return wrap;
   }
   function fill(box, entry, isChord) {
     box.replaceChildren();
     entry.photos.forEach(function (p) { box.appendChild(renderPhoto(p)); });
-    if (isChord) box.appendChild(el('p', 'muted small photo-note', 'בתצלום רואים היכן האצבעות לוחצות על המיתרים. לאחיזת אגודל ושורש כף היד יש להיעזר בשלב האחיזה.' +
+    if (isChord) box.appendChild(el('p', 'muted small photo-note', 'את תנוחת האגודל ושורש כף היד יש לבדוק לפי שלב האחיזה.' +
       (entry.otherGuitar ? ' התצלום הוא מגיטרה מסוג אחר; מיקום הסריגים והמיתרים זהה.' : '')));
     if (!isChord) box.appendChild(renderVideo(entry.video));
   }

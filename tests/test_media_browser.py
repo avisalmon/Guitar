@@ -38,9 +38,9 @@ def main():
     }
     with sync_playwright() as pw:
         opts = {"executable_path": os.environ["CHROMIUM_PATH"]} if os.environ.get("CHROMIUM_PATH") else {}
-        browser = pw.chromium.launch(**opts)
+        browser = pw.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"], **opts)
         for width, height in [(390, 844), (1280, 900)]:
-            context = browser.new_context(viewport={"width": width, "height": height})
+            context = browser.new_context(viewport={"width": width, "height": height}, permissions=["microphone"])
             # YouTube is intentionally not used as a network dependency in this
             # browser test. The distinct external availability test covers IDs.
             context.route("https://**", lambda r: r.fulfill(status=200, body=""))
@@ -56,7 +56,16 @@ def main():
                 assert step.locator(".lesson-photo img").count() >= 1
                 assert step.locator(".photo-credit a").count() >= 2
                 check_video(page, step, video, seconds)
-            page.locator('[data-step="chair"]').scroll_into_view_if_needed()
+                step.scroll_into_view_if_needed()
+                step.screenshot(path=str(OUT / f"hold_{key}_{width}.png"))
+            # Opening a second step closes the first one. A stage change closes it too.
+            chair = page.locator('[data-step="chair"]')
+            stool = page.locator('[data-step="stool"]')
+            chair.locator(".lesson-video-toggle").click()
+            stool.locator(".lesson-video-toggle").click()
+            assert chair.locator("iframe").count() == 0 and stool.locator("iframe").count() == 1
+            stool.locator(".lesson-video-toggle").click()
+            chair.scroll_into_view_if_needed()
             page.screenshot(path=str(OUT / f"media_hold_{width}.png"))
             page.locator('[data-step="right"]').scroll_into_view_if_needed()
             page.screenshot(path=str(OUT / f"media_hand_{width}.png"))
@@ -72,9 +81,20 @@ def main():
                 assert page.locator("#chordHow").text_content()
                 check_video(page, page.locator("#chordVideo"), video, seconds)
                 assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+                page.locator("#chordPractice").screenshot(path=str(OUT / f"chord_{chord}_{width}.png"))
             page.locator('#chordGrid button[data-id="Am"]').click()
             page.wait_for_timeout(500)
             page.screenshot(path=str(OUT / f"media_chord_{width}.png"))
+            # A video and the microphone should never be active at the same time.
+            page.locator("#chordListenBtn").click()
+            page.wait_for_function("document.querySelector('#chordListenBtn').classList.contains('stop')")
+            page.locator("#chordVideo .lesson-video-toggle").click()
+            assert not page.locator("#chordListenBtn").evaluate("e => e.classList.contains('stop')")
+            assert page.locator("#chordVideo iframe").count() == 1
+            page.locator("#chordListenBtn").click()
+            assert page.locator("#chordVideo iframe").count() == 0
+            page.wait_for_function("document.querySelector('#chordListenBtn').classList.contains('stop')")
+            page.locator("#chordListenBtn").click()
             assert not errors, errors
             context.close()
         browser.close()

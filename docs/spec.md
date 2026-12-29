@@ -174,7 +174,7 @@ or altered hand); the stool and both hands have dedicated close-ups.
 The left hand includes two views.
 
 Each of the seven chord practice cards now starts with a real photograph of
-the fretting fingers, followed by the exact numbered chord diagram and
+the fretting fingers, followed by the relevant video, exact numbered chord diagram and
 instructions. The photographs for E and G are on another guitar type, labelled
 as such; the frets and string positions are the same. The photos demonstrate
 finger placement, not ideal thumb position. Follow the classical left-hand
