@@ -1,7 +1,7 @@
 # Guitar
 
 A site for teaching guitar, in Hebrew, built for the phone: holding, tuning,
-basic notes. The site listens through the microphone and gives feedback.
+chords, notes. The site listens through the microphone and gives feedback.
 
 Served by GitHub Pages: https://avisalmon.github.io/Guitar/
 
@@ -15,7 +15,10 @@ published by GitHub Pages within a minute or two.
 - `index.html` - the site (three stages in one page)
 - `css/site.css`, `js/app.js` - the screens
 - `js/pitch.js` - pitch detection (McLeod pitch method) and note math, pure code
+- `js/chords.js` - chord listening (FFT, chroma, verdict) and the chord shapes, pure code
 - `tests/test_pitch.js` - detector test on synthetic tones (`node tests/test_pitch.js`)
+- `tests/test_chords.js` - chord verdicts on synthetic strums (`node tests/test_chords.js`)
+- `tests/test_chords_browser.py` - chords screen end to end with a fake microphone
 - `tests/test_hold_browser.py` - holding stage: steps, remembered self-check
 - `tests/test_tuner_browser.py` - end-to-end tuner test in headless Chromium with a
   fake microphone (`.\env\Scripts\python.exe tests\test_tuner_browser.py`)

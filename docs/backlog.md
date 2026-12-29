@@ -6,13 +6,18 @@
   and the silence gate from what he sees.
 - Stage 1: photos or short clips of the posture (Sharon's own, or a licensed
   source), one per step.
-- Stage 3, אקורדים (next): a few open chords with diagrams; listen and say
-  whether the strummed chord matches (chroma from the spectrum against the
-  chord's notes, deterministic), progress remembered.
+- Chords: thresholds after Avi's real-guitar test; maybe a strum-by-strum
+  mode (one string at a time) for a learner who cannot yet strum evenly.
+- Chords: Dm and a second batch once the first seven are learned.
 - Stage 4, תווים: pick a target note, listen, score pitch accuracy.
 - Progress for stages 2 and 3 in localStorage too, like stage 1.
 
 ## Done
+
+- 2026-12-29: stage 3, אקורדים: seven open chords with drawn diagrams and
+  sourced fingerings, listening with specific feedback (missing note, note that
+  does not belong, sounds like another chord), learned marks; Node test on
+  synthetic strums and a browser test with a fake microphone.
 
 - 2026-12-29: stage 1, אחיזה, for classical guitar: seven sourced steps with a
   remembered self-check, common mistakes, sources; browser test.

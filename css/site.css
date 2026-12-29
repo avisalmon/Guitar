@@ -103,3 +103,23 @@ ul.plain li { margin-bottom: .4rem; }
 .sources { font-size: .9rem; }
 .sources a { word-break: break-word; }
 nav.tabs a.done::after { content: " ✓"; color: var(--good); }
+
+/* chords stage */
+.chord-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: .5rem; }
+.chord-grid button {
+  min-height: 64px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
+}
+.chord-grid button b { font-size: 1.3rem; }
+.chord-grid button small { color: var(--muted); font-size: .8rem; }
+.chord-grid button.current { border-color: var(--accent); background: #fdf3e9; }
+.chord-grid button.done { border-color: var(--good); }
+.chord-grid button.done b::after { content: " ✓"; color: var(--good); font-size: 1rem; }
+.diagram { direction: ltr; display: flex; justify-content: center; margin: .5rem 0; }
+.diagram svg { width: 240px; max-width: 100%; height: auto; }
+.chroma { display: flex; align-items: flex-end; gap: 3px; height: 70px; margin: .75rem 0 .25rem; direction: ltr; }
+.chroma div { flex: 1; background: #d9d0c3; border-radius: 3px 3px 0 0; min-height: 2px; position: relative; transition: height .1s linear; }
+.chroma div.tone { background: var(--accent); }
+.chroma div::after { content: attr(data-n); position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: .65rem; color: var(--muted); }
+.chroma { margin-bottom: 1.2rem; }
+.card { scroll-margin-top: 64px; }

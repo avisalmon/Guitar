@@ -58,9 +58,47 @@ Every instruction on the page traces to one of these sources (read 2026-12-29):
   guitar first, chair without arms, shoulders level, eyes forward.
 Yamaha's guide refused automated reading (HTTP 403) and is not used.
 
+## Stage 3, אקורדים (built 2026-12-29)
+
+Seven open chords in teaching order: Em, Am, E, A, D, C, G. A chord button
+opens the practice card: an SVG diagram drawn from the chord's fret and finger
+arrays (strings 6..1 left to right, nut on top), a sentence that says which
+finger goes where, and the listening button. A chord strummed cleanly for a
+second is marked learned (localStorage key guitar.chords.done); all seven
+marks the tab.
+
+Shapes and fingerings (read 2026-12-29):
+- Fingerings verbatim from Wikibooks, "Guitar/Open Chords",
+  https://en.wikibooks.org/wiki/Guitar/Open_Chords : Em (o23ooo), Am (xo221o),
+  E (o231oo), A (xo123o), D (xxo132), C (x32o1o), G alternative (21ooo3).
+- Frets from Wikipedia, "Guitar chord", https://en.wikipedia.org/wiki/Guitar_chord :
+  Em 022000, Am x02210, E 022100, A x02220 (page prose: sixth string not
+  played), D xx0232, C x32010 (same), G 320003.
+  JustinGuitar refused automated reading (HTTP 403) and is not used.
+
+How the chord listening works (js/chords.js, pure code):
+- A 16384-sample frame (0.34 s at 48 kHz), Hann window, radix-2 FFT written
+  in the file so Node can run the same code.
+- Spectral peaks between 70 and 1100 Hz are folded into a 12-bin chroma
+  (energy share per pitch class), peaks above 400 Hz weighted down so high
+  harmonics count less.
+- Verdict against the chosen chord: at least 85% of the energy on chord tones
+  and every chord tone heard. "Heard" means a fundamental of one of the strings
+  that should sound it is a peak within 45 cents carrying at least 1% of the
+  energy. This is checked on the fundamentals, not the chroma, because the
+  third harmonic of C lands on G and would hide a missing G string.
+- A non-chord pitch class with more than 10% of the energy "does not belong".
+  If another chord of the seven is a clean match, the feedback says "this
+  sounds like X". Majority of 3 out of the last 5 frames, held for a second.
+- The chroma bars under the feedback show what the microphone hears, chord
+  tones in the accent colour, so a real-guitar session can be read.
+- Thresholds come from synthetic strums; Avi's test with the real guitar
+  decides them.
+
 ## How the listening works
 
-- Microphone through getUserMedia, an AnalyserNode with 4096 samples per frame,
+- One shared microphone object in app.js; leaving a screen stops it. The
+  tuner uses an AnalyserNode with 4096 samples per frame, the chords 16384;
   echo cancellation, noise suppression and auto gain switched off so the
   detector sees the raw string.
 - Pitch: McLeod pitch method (normalized square difference, first key maximum

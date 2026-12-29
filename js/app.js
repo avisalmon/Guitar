@@ -1,7 +1,8 @@
-/* Tabs + the tuner screen. Plain browser JS, no build step. */
+/* Tabs, the shared microphone, the tuner, the holding checklist, the chords. Plain browser JS. */
 (function () {
   'use strict';
   var P = window.GuitarPitch;
+  var CH = window.GuitarChords;
 
   /* ---------- tabs ---------- */
   var TABS = ['hold', 'tune', 'chords', 'notes'];
@@ -11,17 +12,70 @@
       document.getElementById('panel-' + t).classList.toggle('active', t === name);
       document.querySelector('nav.tabs a[data-tab="' + t + '"]').classList.toggle('active', t === name);
     });
+    Mic.stop();  // leaving a screen stops listening
   }
   window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
-  showTab(location.hash.slice(1));
+
+  /* ---------- shared microphone ----------
+   * One listener at a time. start({fftSize, onFrame, onStop}) resolves once
+   * audio flows; onFrame(buf, sampleRate) runs every animation frame. */
+  var Mic = {
+    ctx: null, analyser: null, stream: null, rafId: 0, wakeLock: null, buf: null, owner: null,
+    on: function () { return !!this.ctx; },
+    start: async function (opts) {
+      this.stop();
+      // Created inside the tap handler so iOS lets it run.
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+      var src = this.ctx.createMediaStreamSource(this.stream);
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = opts.fftSize;
+      this.analyser.smoothingTimeConstant = 0;
+      src.connect(this.analyser);
+      this.buf = new Float32Array(opts.fftSize);
+      this.owner = opts;
+      try { if (navigator.wakeLock) this.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ }
+      var self = this;
+      (function tick() {
+        self.rafId = requestAnimationFrame(tick);
+        self.analyser.getFloatTimeDomainData(self.buf);
+        opts.onFrame(self.buf, self.ctx.sampleRate);
+      })();
+    },
+    stop: function () {
+      if (this.rafId) cancelAnimationFrame(this.rafId); this.rafId = 0;
+      if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); }); this.stream = null;
+      if (this.ctx) this.ctx.close(); this.ctx = null;
+      if (this.wakeLock) { this.wakeLock.release(); this.wakeLock = null; }
+      this.analyser = null;
+      var owner = this.owner; this.owner = null;
+      if (owner && owner.onStop) owner.onStop();
+    },
+    explain: function (err) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'הדפדפן הזה לא נותן גישה למיקרופון. נסו Chrome או Safari מעודכנים.';
+      if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) return 'אין הרשאה למיקרופון. אפשרו מיקרופון לאתר הזה בהגדרות הדפדפן ונסו שוב.';
+      if (err && err.name === 'NotFoundError') return 'לא נמצא מיקרופון במכשיר.';
+      return 'לא הצלחתי להפעיל את המיקרופון: ' + (err && err.message ? err.message : err);
+    }
+  };
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Mic.on() && navigator.wakeLock && !Mic.wakeLock) {
+      navigator.wakeLock.request('screen').then(function (w) { Mic.wakeLock = w; }).catch(function () {});
+    }
+  });
+  window.addEventListener('pagehide', function () { Mic.stop(); });
+
+  function median(arr) {
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    var m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
 
   /* ---------- tuner ---------- */
-  var IN_TUNE = 5;    // cents either side that counts as in tune
-  var NEAR = 15;      // cents either side shown as "almost"
-  var HISTORY = 6;    // readings kept for the median
-  var MIN_VALID = 3;  // valid readings needed before showing a note
-  var SILENCE_MS = 700;
-
+  var IN_TUNE = 5, NEAR = 15, HISTORY = 6, MIN_VALID = 3, SILENCE_MS = 700;
   var els = {
     btn: document.getElementById('listenBtn'), status: document.getElementById('status'),
     letter: document.getElementById('noteLetter'), hebrew: document.getElementById('noteHebrew'),
@@ -29,16 +83,8 @@
     needle: document.getElementById('needle'), feedback: document.getElementById('feedback'),
     hz: document.getElementById('hz'), strings: document.getElementById('strings'), mode: document.getElementById('mode')
   };
+  var history = [], lastValidAt = 0, lockedString = null, inTuneSince = 0, vibrated = false;
 
-  var audioCtx = null, analyser = null, stream = null, rafId = 0, wakeLock = null;
-  var buf = null;
-  var history = [];
-  var lastValidAt = 0;
-  var lockedString = null;   // null = automatic (nearest string)
-  var inTuneSince = 0;
-  var vibrated = false;
-
-  // String buttons, left to right: 6 (low E) .. 1 (high E), like looking at the headstock.
   P.STRINGS.forEach(function (s) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -62,7 +108,6 @@
     }
     markStrings(null);
   }
-
   function markStrings(target) {
     Array.prototype.forEach.call(els.strings.children, function (b) {
       var n = Number(b.dataset.n);
@@ -70,7 +115,6 @@
       b.classList.toggle('target', !lockedString && !!target && target.n === n);
     });
   }
-
   function nearestString(hz) {
     var best = null, bestAbs = Infinity;
     P.STRINGS.forEach(function (s) {
@@ -79,36 +123,27 @@
     });
     return best;
   }
-
-  function median(arr) {
-    var a = arr.slice().sort(function (x, y) { return x - y; });
-    var m = a.length >> 1;
-    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
-  }
-
   function setMeter(cents, cls) {
     var clamped = Math.max(-50, Math.min(50, cents));
-    // Meter is drawn left-to-right: low on the left, high on the right.
     els.needle.style.transform = 'translateX(' + (clamped / 50 * (els.meter.clientWidth / 2 - 8)) + 'px)';
     els.meter.className = 'meter ' + cls;
     els.feedback.className = 'feedback ' + cls;
   }
-
-  function showSilence() {
+  function clearTuner() {
     els.letter.innerHTML = '&nbsp;'; els.hebrew.innerHTML = '&nbsp;'; els.string.innerHTML = '&nbsp;';
     els.hz.innerHTML = '&nbsp;';
-    els.feedback.textContent = 'לא שומעת צליל. לפרוט על מיתר אחד.';
-    setMeter(0, '');
-    markStrings(null);
+    setMeter(0, ''); markStrings(null);
     inTuneSince = 0; vibrated = false;
   }
-
+  function showSilence() {
+    clearTuner();
+    els.feedback.textContent = 'לא שומעת צליל. לפרוט על מיתר אחד.';
+  }
   function showReading(hz) {
     var target = lockedString || nearestString(hz);
     var cents = P.centsOff(hz, target.hz);
     var abs = Math.abs(cents);
     var cls = abs <= IN_TUNE ? 'good' : abs <= NEAR ? 'near' : 'far';
-
     els.letter.innerHTML = target.letter + '<sub>' + target.octave + '</sub>';
     els.hebrew.textContent = target.hebrew;
     els.string.textContent = 'מיתר ' + target.n;
@@ -116,7 +151,6 @@
       (cents >= 0 ? '+' : '') + cents.toFixed(0) + '</span> סנט';
     markStrings(target);
     setMeter(cents, cls);
-
     var now = performance.now();
     if (cls === 'good') {
       if (!inTuneSince) inTuneSince = now;
@@ -125,20 +159,13 @@
       if (held && !vibrated && navigator.vibrate) { navigator.vibrate(60); vibrated = true; }
     } else {
       inTuneSince = 0; vibrated = false;
-      if (abs > 100) {
-        els.feedback.textContent = cents < 0 ? 'נמוך מאוד. אולי זה מיתר אחר?' : 'גבוה מאוד. אולי זה מיתר אחר?';
-      } else if (cents < 0) {
-        els.feedback.textContent = abs <= NEAR ? 'כמעט. עוד קצת למתוח' : 'נמוך. למתוח את המיתר';
-      } else {
-        els.feedback.textContent = abs <= NEAR ? 'כמעט. לשחרר קצת' : 'גבוה. לשחרר את המיתר';
-      }
+      if (abs > 100) els.feedback.textContent = cents < 0 ? 'נמוך מאוד. אולי זה מיתר אחר?' : 'גבוה מאוד. אולי זה מיתר אחר?';
+      else if (cents < 0) els.feedback.textContent = abs <= NEAR ? 'כמעט. עוד קצת למתוח' : 'נמוך. למתוח את המיתר';
+      else els.feedback.textContent = abs <= NEAR ? 'כמעט. לשחרר קצת' : 'גבוה. לשחרר את המיתר';
     }
   }
-
-  function tick() {
-    rafId = requestAnimationFrame(tick);
-    analyser.getFloatTimeDomainData(buf);
-    var r = P.detectPitch(buf, audioCtx.sampleRate);
+  function tunerFrame(buf, sampleRate) {
+    var r = P.detectPitch(buf, sampleRate);
     var now = performance.now();
     if (r) {
       history.push(r.hz);
@@ -150,78 +177,35 @@
     if (history.length >= MIN_VALID) showReading(median(history));
     else if (now - lastValidAt > SILENCE_MS) showSilence();
   }
-
-  function setStatus(msg) { els.status.textContent = msg || ''; }
-
-  async function start() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setStatus('הדפדפן הזה לא נותן גישה למיקרופון. נסו Chrome או Safari מעודכנים.');
-      return;
-    }
+  async function startTuner() {
     try {
-      // Created inside the tap handler so iOS lets it run.
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-      });
-      var src = audioCtx.createMediaStreamSource(stream);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 4096;
-      analyser.smoothingTimeConstant = 0;
-      src.connect(analyser);
-      buf = new Float32Array(analyser.fftSize);
       history = []; lastValidAt = performance.now();
-      setStatus('');
-      els.btn.textContent = 'עצור';
-      els.btn.classList.add('stop');
+      els.status.textContent = '';
+      await Mic.start({ fftSize: 4096, onFrame: tunerFrame, onStop: function () {
+        els.btn.textContent = 'התחל להאזין'; els.btn.classList.remove('stop');
+        clearTuner(); els.feedback.innerHTML = '&nbsp;';
+      } });
+      els.btn.textContent = 'עצור'; els.btn.classList.add('stop');
       els.feedback.textContent = 'מאזינה. לפרוט על מיתר אחד.';
-      try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ }
-      tick();
     } catch (err) {
-      stop();
-      if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
-        setStatus('אין הרשאה למיקרופון. אפשרו מיקרופון לאתר הזה בהגדרות הדפדפן ונסו שוב.');
-      } else if (err && err.name === 'NotFoundError') {
-        setStatus('לא נמצא מיקרופון במכשיר.');
-      } else {
-        setStatus('לא הצלחתי להפעיל את המיקרופון: ' + (err && err.message ? err.message : err));
-      }
+      Mic.stop();
+      els.status.textContent = Mic.explain(err);
     }
   }
-
-  function stop() {
-    if (rafId) cancelAnimationFrame(rafId); rafId = 0;
-    if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null;
-    if (audioCtx) audioCtx.close(); audioCtx = null;
-    if (wakeLock) { wakeLock.release(); wakeLock = null; }
-    analyser = null; history = [];
-    els.btn.textContent = 'התחל להאזין';
-    els.btn.classList.remove('stop');
-    els.letter.innerHTML = '&nbsp;'; els.hebrew.innerHTML = '&nbsp;'; els.string.innerHTML = '&nbsp;';
-    els.hz.innerHTML = '&nbsp;'; els.feedback.innerHTML = '&nbsp;';
-    setMeter(0, ''); markStrings(null);
-  }
-
-  els.btn.addEventListener('click', function () { if (audioCtx) stop(); else start(); });
-  document.addEventListener('visibilitychange', function () {
-    // Re-acquire the wake lock when the page comes back.
-    if (!document.hidden && audioCtx && navigator.wakeLock && !wakeLock) {
-      navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {});
-    }
-  });
-  window.addEventListener('pagehide', stop);
-
+  els.btn.addEventListener('click', function () { if (Mic.on()) Mic.stop(); else startTuner(); });
   renderMode();
 
   /* ---------- holding stage: self-check kept in localStorage ---------- */
   var HOLD_KEY = 'guitar.hold.checks';
   var holdSteps = Array.prototype.slice.call(document.querySelectorAll('#holdSteps .step'));
-  function loadChecks() {
-    try { return JSON.parse(localStorage.getItem(HOLD_KEY) || '{}'); } catch (e) { return {}; }
+  function loadJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
+  }
+  function saveJson(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) { /* private mode */ }
   }
   function renderHold() {
-    var checks = loadChecks();
+    var checks = loadJson(HOLD_KEY);
     var all = holdSteps.length > 0;
     holdSteps.forEach(function (li) {
       var on = !!checks[li.dataset.step];
@@ -234,11 +218,172 @@
   }
   holdSteps.forEach(function (li) {
     li.querySelector('input').addEventListener('change', function (e) {
-      var checks = loadChecks();
+      var checks = loadJson(HOLD_KEY);
       if (e.target.checked) checks[li.dataset.step] = true; else delete checks[li.dataset.step];
-      try { localStorage.setItem(HOLD_KEY, JSON.stringify(checks)); } catch (err) { /* private mode */ }
+      saveJson(HOLD_KEY, checks);
       renderHold();
     });
   });
   renderHold();
+
+  /* ---------- chords stage ---------- */
+  var CHORDS_KEY = 'guitar.chords.done';
+  var VOTES = 5, GOOD_VOTES = 3, HOLD_GOOD_MS = 1000;
+  var cel = {
+    grid: document.getElementById('chordGrid'), practice: document.getElementById('chordPractice'),
+    title: document.getElementById('chordTitle'), diagram: document.getElementById('chordDiagram'),
+    how: document.getElementById('chordHow'), btn: document.getElementById('chordListenBtn'),
+    status: document.getElementById('chordStatus'), feedback: document.getElementById('chordFeedback'),
+    chroma: document.getElementById('chroma')
+  };
+  var currentChord = null, votes = [], goodSince = 0, chordVibrated = false, lastHeardAt = 0;
+  var PC_HEBREW = ['דו', 'דו#', 'רה', 'רה#', 'מי', 'פה', 'פה#', 'סול', 'סול#', 'לה', 'לה#', 'סי'];
+
+  CH.CHORDS.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.id = c.id;
+    b.innerHTML = '<b>' + c.id + '</b><small>' + c.hebrew + '</small>';
+    b.addEventListener('click', function () { selectChord(c); });
+    cel.grid.appendChild(b);
+  });
+  for (var pc = 0; pc < 12; pc++) {
+    var bar = document.createElement('div');
+    bar.dataset.n = P.noteName(pc + 60).letter;
+    cel.chroma.appendChild(bar);
+  }
+
+  function renderChordGrid() {
+    var done = loadJson(CHORDS_KEY);
+    var all = true;
+    Array.prototype.forEach.call(cel.grid.children, function (b) {
+      var d = !!done[b.dataset.id];
+      b.classList.toggle('done', d);
+      b.classList.toggle('current', !!currentChord && currentChord.id === b.dataset.id);
+      if (!d) all = false;
+    });
+    document.querySelector('nav.tabs a[data-tab="chords"]').classList.toggle('done', all);
+  }
+
+  /* Chord diagram as SVG: strings 6..1 left to right, nut on top, four frets. */
+  function diagramSvg(c) {
+    var W = 240, left = 30, gap = 36, top = 44, fretH = 40;
+    var s = '<svg viewBox="0 0 ' + W + ' 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="תרשים האקורד ' + c.id + '">';
+    s += '<rect x="' + (left - 2) + '" y="' + (top - 4) + '" width="' + (gap * 5 + 4) + '" height="6" fill="#2b2118"/>';
+    for (var k = 1; k <= 4; k++) s += '<line x1="' + left + '" y1="' + (top + k * fretH) + '" x2="' + (left + gap * 5) + '" y2="' + (top + k * fretH) + '" stroke="#b9ad9c" stroke-width="2"/>';
+    for (var i = 0; i < 6; i++) {
+      var x = left + i * gap;
+      s += '<line x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + (top + 4 * fretH) + '" stroke="#2b2118" stroke-width="' + (2.5 - i * 0.25) + '"/>';
+      var f = c.frets[i], fg = c.fingers[i];
+      if (f < 0) s += '<text x="' + x + '" y="' + (top - 14) + '" text-anchor="middle" font-size="18" fill="#c0392b">×</text>';
+      else if (f === 0) s += '<circle cx="' + x + '" cy="' + (top - 19) + '" r="6" fill="none" stroke="#2b2118" stroke-width="2"/>';
+      else {
+        var y = top + (f - 0.5) * fretH;
+        s += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#b5651d"/>';
+        s += '<text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">' + fg + '</text>';
+      }
+      s += '<text x="' + x + '" y="' + (top + 4 * fretH + 22) + '" text-anchor="middle" font-size="13" fill="#6b5d50">' + (6 - i) + '</text>';
+    }
+    s += '</svg>';
+    return s;
+  }
+  function describe(c) {
+    var FING = ['', 'אצבע 1 (מורה)', 'אצבע 2 (אמה)', 'אצבע 3 (קמיצה)', 'אצבע 4 (זרת)'];
+    var parts = [], muted = [];
+    c.frets.forEach(function (f, i) {
+      var n = P.STRINGS[i].n;
+      if (f < 0) muted.push(n);
+      else if (f > 0) parts.push(FING[c.fingers[i]] + ' על מיתר ' + n + ' בסריג ' + f);
+    });
+    var t = parts.join(', ') + '.';
+    if (muted.length) t += ' מיתר ' + muted.join(' ו-') + ' לא מנגנים.';
+    return t;
+  }
+  function selectChord(c) {
+    currentChord = c;
+    votes = []; goodSince = 0; chordVibrated = false;
+    cel.practice.hidden = false;
+    cel.title.textContent = c.id + ' · ' + c.hebrew;
+    cel.diagram.innerHTML = diagramSvg(c);
+    cel.how.textContent = describe(c);
+    cel.feedback.className = 'feedback';
+    cel.feedback.innerHTML = Mic.on() ? 'מאזינה. לפרוט על האקורד.' : '&nbsp;';
+    renderChordGrid();
+    Array.prototype.forEach.call(cel.chroma.children, function (bar, i) {
+      bar.classList.toggle('tone', c.pcs.indexOf(i) >= 0);
+      bar.style.height = '2px';
+    });
+    cel.practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function chordFeedback(cls, text) {
+    cel.feedback.className = 'feedback ' + cls;
+    cel.feedback.textContent = text;
+  }
+  function chordFrame(buf, sampleRate) {
+    if (!currentChord) return;
+    var an = CH.analyze(buf, sampleRate);
+    var now = performance.now();
+    if (!an) {
+      if (now - lastHeardAt > SILENCE_MS) {
+        votes = []; goodSince = 0; chordVibrated = false;
+        chordFeedback('', 'לא שומעת צליל. לפרוט על כל המיתרים יחד.');
+        Array.prototype.forEach.call(cel.chroma.children, function (bar) { bar.style.height = '2px'; });
+      }
+      return;
+    }
+    lastHeardAt = now;
+    Array.prototype.forEach.call(cel.chroma.children, function (bar, i) {
+      bar.style.height = Math.max(2, an.shares[i] * 100) + '%';
+    });
+    var j = CH.judge(an, currentChord);
+    votes.push(j);
+    if (votes.length > VOTES) votes.shift();
+    var goods = votes.filter(function (v) { return v.good; }).length;
+    if (goods >= GOOD_VOTES) {
+      if (!goodSince) goodSince = now;
+      if (now - goodSince > HOLD_GOOD_MS) {
+        chordFeedback('good', 'מעולה! ' + currentChord.id + ' נשמע נקי. האקורד סומן כנלמד.');
+        var done = loadJson(CHORDS_KEY);
+        if (!done[currentChord.id]) { done[currentChord.id] = true; saveJson(CHORDS_KEY, done); renderChordGrid(); }
+        if (!chordVibrated && navigator.vibrate) { navigator.vibrate(60); chordVibrated = true; }
+      } else {
+        chordFeedback('good', 'נכון! ' + currentChord.id);
+      }
+      return;
+    }
+    goodSince = 0; chordVibrated = false;
+    if (votes.length < GOOD_VOTES) return;  // wait for a few frames before complaining
+    // The most recent judgement carries the specifics.
+    if (j.soundsLike) chordFeedback('far', 'זה נשמע כמו ' + j.soundsLike.id + ' ולא ' + currentChord.id + '.');
+    else if (j.missing.length) {
+      var pcM = j.missing[0];
+      var strs = CH.stringsForPc(currentChord, pcM);
+      chordFeedback('near', 'חסר הצליל ' + PC_HEBREW[pcM] + '. לבדוק את מיתר ' + strs.join(' או ') + '.');
+    } else if (j.extra.length) {
+      var muted = [];
+      currentChord.frets.forEach(function (f, i) { if (f < 0) muted.push(P.STRINGS[i].n); });
+      chordFeedback('near', 'נשמע צליל שלא שייך: ' + PC_HEBREW[j.extra[0]] + '. ' +
+        (muted.length ? 'אולי מיתר ' + muted.join(' או ') + ' צריך להישאר שקט, או ' : 'אולי ') + 'אצבע על סריג לא נכון.');
+    } else chordFeedback('near', 'כמעט. לפרוט שוב על כל המיתרים יחד, בכוח שווה.');
+  }
+  async function startChords() {
+    if (!currentChord) { cel.status.textContent = 'קודם בוחרים אקורד.'; return; }
+    try {
+      votes = []; goodSince = 0; lastHeardAt = performance.now();
+      cel.status.textContent = '';
+      await Mic.start({ fftSize: 16384, onFrame: chordFrame, onStop: function () {
+        cel.btn.textContent = 'התחל להאזין'; cel.btn.classList.remove('stop');
+        cel.feedback.className = 'feedback'; cel.feedback.innerHTML = '&nbsp;';
+      } });
+      cel.btn.textContent = 'עצור'; cel.btn.classList.add('stop');
+      chordFeedback('', 'מאזינה. לפרוט על האקורד.');
+    } catch (err) {
+      Mic.stop();
+      cel.status.textContent = Mic.explain(err);
+    }
+  }
+  cel.btn.addEventListener('click', function () { if (Mic.on()) Mic.stop(); else startChords(); });
+  renderChordGrid();
+
+  showTab(location.hash.slice(1));
 })();
