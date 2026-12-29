@@ -19,6 +19,7 @@ published by GitHub Pages within a minute or two.
 - `tests/test_pitch.js` - detector test on synthetic tones (`node tests/test_pitch.js`)
 - `tests/test_chords.js` - chord verdicts on synthetic strums (`node tests/test_chords.js`)
 - `tests/test_chords_browser.py` - chords screen end to end with a fake microphone
+- `tests/test_videos_browser.py` - help videos: cards, ids still exist, tap loads the embed
 - `tests/test_hold_browser.py` - holding stage: steps, remembered self-check
 - `tests/test_tuner_browser.py` - end-to-end tuner test in headless Chromium with a
   fake microphone (`.\env\Scripts\python.exe tests\test_tuner_browser.py`)

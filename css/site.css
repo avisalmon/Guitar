@@ -123,3 +123,14 @@ nav.tabs a.done::after { content: " ✓"; color: var(--good); }
 .chroma div::after { content: attr(data-n); position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: .65rem; color: var(--muted); }
 .chroma { margin-bottom: 1.2rem; }
 .card { scroll-margin-top: 64px; }
+
+/* help videos */
+.video { margin-top: 1rem; }
+.video-poster { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #000; cursor: pointer; }
+.video-poster img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .9; }
+.video-poster .play { position: absolute; left: 50%; top: 50%; width: 68px; height: 48px; margin: -24px 0 0 -34px; background: rgba(181, 101, 29, .95); border-radius: 12px; }
+.video-poster .play::after { content: ""; position: absolute; left: 27px; top: 13px; border-style: solid; border-width: 11px 0 11px 19px; border-color: transparent transparent transparent #fff; }
+.video-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; display: block; }
+.video-what { margin: .5rem 0 .15rem; }
+.video-credit { margin: 0; font-size: .85rem; color: var(--muted); }
+.video-credit a { color: var(--accent-dark); }

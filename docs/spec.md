@@ -95,6 +95,30 @@ How the chord listening works (js/chords.js, pure code):
 - Thresholds come from synthetic strums; Avi's test with the real guitar
   decides them.
 
+## Help videos (added 2026-12-29)
+
+Avi asked for YouTube tutorials as support material. Each stage ends with a
+"סרטוני עזר" card. A video shows as its YouTube thumbnail with a play button
+and loads the youtube-nocookie embed only when tapped, so the page costs no
+phone data until the learner wants a video. Each card gives, in Hebrew, what
+the video shows, then the video's own title and channel as credit and a link
+to it on YouTube. Embedding through YouTube's player is what YouTube permits,
+so no licence question arises. If a channel disables embedding, the frame
+shows YouTube's own "watch on YouTube" link.
+
+Chosen (verified by YouTube's oEmbed endpoint on 2026-12-29):
+- אחיזה: dYC9awwT_YQ "Classical Guitar Position Lesson" (This is Classical
+  Guitar, the same teacher as the written source), gOxJd7xvvdk "Classical
+  Guitar Posture, Seating, & Footstool Technique" (NBN Guitar). No Hebrew
+  classical posture video was found.
+- כיוון: NaHtxmsC_gs (offbeat music, Hebrew, classical and electric with an
+  app), 8FOPQrQSJN0 (יונתן גלפנד, Hebrew tip).
+- אקורדים: R_qmvyUDvEc "First 7 Chords To Learn on Guitar" (Andy Guitar,
+  Avi's pick, the same seven chords), veFOlfda3e4 (פיני אלקיים, Hebrew, first
+  chord), XM29-XYc5dk (Uri Baranes, Hebrew, remembering chords).
+The list lives in VIDEOS in js/app.js; tests/test_videos_browser.py checks
+each id still answers.
+
 ## How the listening works
 
 - One shared microphone object in app.js; leaving a screen stops it. The

@@ -385,5 +385,52 @@
   cel.btn.addEventListener('click', function () { if (Mic.on()) Mic.stop(); else startChords(); });
   renderChordGrid();
 
+  /* ---------- help videos: YouTube embeds that load only when tapped ----------
+   * Each entry: id, what it shows (Hebrew), the video's own title and channel for credit. */
+  var VIDEOS = {
+    hold: [
+      { id: 'dYC9awwT_YQ', what: 'איך יושבים, מחזיקים וממקמים גיטרה קלאסית. אותו מורה שכתב את המקור של הצעדים למעלה.', title: 'Classical Guitar Position Lesson: How to Sit, Hold and Position a Classical Guitar', by: 'This is Classical Guitar' },
+      { id: 'gOxJd7xvvdk', what: 'תנוחה, ישיבה והדום לגיטרה קלאסית, עם הדגמה.', title: 'Classical Guitar Posture, Seating, & Footstool Technique', by: 'NBN GUITAR' }
+    ],
+    tune: [
+      { id: 'NaHtxmsC_gs', what: 'כיוון גיטרה קלאסית וחשמלית בעזרת אפליקציה, בעברית.', title: 'איך לכוון גיטרה בקלות! עם אפליקציה (קלאסית - חשמלית)', by: 'offbeat music' },
+      { id: '8FOPQrQSJN0', what: 'טיפ קצר בעברית על כיוון הגיטרה.', title: 'טיפ 2 איך לכוון גיטרה || 100 הטיפים לנגינת גיטרה', by: 'יונתן גלפנד' }
+    ],
+    chords: [
+      { id: 'R_qmvyUDvEc', what: 'שבעת האקורדים הראשונים, בדיוק אלה שבדף הזה. באנגלית, עם הדגמה ברורה של האצבעות.', title: 'First 7 Chords To Learn on Guitar', by: 'Andy Guitar' },
+      { id: 'veFOlfda3e4', what: 'איך מנגנים את האקורד הראשון, בעברית.', title: 'לימודי גיטרה למתחילים בחינם | איך לנגן את האקורד הראשון בגיטרה', by: 'פיני אלקיים' },
+      { id: 'XM29-XYc5dk', what: 'איך לזכור כל אקורד, בעברית.', title: 'אקורדים לגיטרה | ככה תזכרו כל אקורד על הגיטרה', by: 'Uri Baranes' }
+    ]
+  };
+  function renderVideos() {
+    Array.prototype.forEach.call(document.querySelectorAll('.videos[data-stage]'), function (box) {
+      var list = VIDEOS[box.dataset.stage] || [];
+      var h = '<h3>סרטוני עזר</h3><p class="muted small">לוחצים על סרטון כדי לטעון אותו מ-YouTube.</p>';
+      list.forEach(function (v) {
+        h += '<div class="video" data-id="' + v.id + '">' +
+          '<button type="button" class="video-poster" aria-label="נגן: ' + v.title.replace(/"/g, '&quot;') + '">' +
+            '<img loading="lazy" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="">' +
+            '<span class="play" aria-hidden="true"></span></button>' +
+          '<p class="video-what">' + v.what + '</p>' +
+          '<p class="video-credit"><a href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">' + v.title + '</a> · ' + v.by + '</p>' +
+        '</div>';
+      });
+      box.innerHTML = h;
+      Array.prototype.forEach.call(box.querySelectorAll('.video-poster'), function (btn) {
+        btn.addEventListener('click', function () {
+          var wrap = btn.parentNode, id = wrap.dataset.id;
+          var frame = document.createElement('iframe');
+          frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+          frame.title = btn.getAttribute('aria-label');
+          frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          frame.allowFullscreen = true;
+          frame.className = 'video-frame';
+          wrap.replaceChild(frame, btn);
+        });
+      });
+    });
+  }
+  renderVideos();
+
   showTab(location.hash.slice(1));
 })();
