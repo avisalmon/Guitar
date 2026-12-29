@@ -23,8 +23,9 @@ published by GitHub Pages within a minute or two.
 - `tests/test_hold_browser.py` - holding stage: steps, remembered self-check
 - `tests/test_tuner_browser.py` - end-to-end tuner test in headless Chromium with a
   fake microphone (`.\env\Scripts\python.exe tests\test_tuner_browser.py`)
-- `docs/spec.md` - what the site is and the decisions behind it
-- `docs/backlog.md` - what is next
+- `docs/spec.md` - what the site is and the decisions behind it (the living spec)
+- `docs/backlog.md` - what is next and what is done
+- `docs/methodology.md` - how the site is built: the standing rules every change follows
 
 ## Setup for the tests
 

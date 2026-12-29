@@ -24,8 +24,12 @@ deterministic code in the browser, never a language model.
 Classical guitar, right-handed wording with a note for left-handed players.
 Seven numbered steps, each with a "בדקתי" checkbox kept in localStorage
 (key guitar.hold.checks); all seven ticked shows a "done" card and a check
-mark on the tab. A common-mistakes card and a sources card close the stage.
-No photos yet; see backlog.
+mark on the tab. A common-mistakes card, the help videos and a sources card
+close the stage.
+
+Illustration: no drawn figures. SVG schematics were tried on 2026-12-29 and
+dropped by Avi as poor. The step pictures will be photos (Sharon's own posture,
+or a free-licensed source if one turns up) and the help videos.
 
 Every instruction on the page traces to one of these sources (read 2026-12-29):
 - Bradford Werner, "How do I position the classical guitar?",
@@ -143,6 +147,9 @@ each id still answers.
   listening when the browser supports it.
 
 ## Decisions
+
+- 2026-12-29: the methodology is written down in docs/methodology.md and
+  every new rule goes there (Avi).
 
 - 2026-12-29: start static, not full stack. Everything runs in the browser,
   no server, no API key in the page. If Sharon's progress needs to follow her
