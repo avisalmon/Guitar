@@ -1,17 +1,27 @@
 # Guitar
 
-A site for teaching guitar: lessons, chord diagrams, and browser tools such as a tuner and a metronome.
+A site for teaching guitar, in Hebrew, built for the phone: holding, tuning,
+basic notes. The site listens through the microphone and gives feedback.
 
-The site is served by GitHub Pages: https://avisalmon.github.io/Guitar/
+Served by GitHub Pages: https://avisalmon.github.io/Guitar/
 
 ## How it deploys
 
-Plain HTML, CSS and JavaScript with no build step. `index.html` at the repo root is the site.
-Every push to `main` is published by GitHub Pages within a minute or two.
+Plain HTML, CSS and JavaScript with no build step. Every push to `main` is
+published by GitHub Pages within a minute or two.
 
 ## Layout
 
-- `index.html` - the site
-- `assets/` - pictures and other static files
+- `index.html` - the site (three stages in one page)
+- `css/site.css`, `js/app.js` - the screens
+- `js/pitch.js` - pitch detection (McLeod pitch method) and note math, pure code
+- `tests/test_pitch.js` - detector test on synthetic tones (`node tests/test_pitch.js`)
+- `tests/test_tuner_browser.py` - end-to-end tuner test in headless Chromium with a
+  fake microphone (`.\env\Scripts\python.exe tests\test_tuner_browser.py`)
 - `docs/spec.md` - what the site is and the decisions behind it
 - `docs/backlog.md` - what is next
+
+## Setup for the tests
+
+    python -m venv env
+    .\env\Scripts\pip.exe install -r requirements.txt
